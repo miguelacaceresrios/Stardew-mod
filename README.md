@@ -55,6 +55,11 @@ Los trucos solo funcionan en partidas de un jugador (o si eres el anfitrión sin
 - [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): cómo está hecho por dentro y cómo añadir trucos o pestañas.
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): historial de versiones.
 
+## Licencia
+
+[MIT](LICENSE). Stardew Valley es de ConcernedApe y SMAPI de Pathoschild; este repositorio no incluye
+archivos de ninguno de los dos.
+
 ## Estado
 
 Probado: carga sin errores en Stardew Valley 1.6.15 + SMAPI 4.5.2, y el menú se usa con normalidad.
