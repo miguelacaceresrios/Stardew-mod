@@ -1,0 +1,12 @@
+# compilación
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+
+# instalador de SMAPI (41 MB, se descarga de https://smapi.io)
+instalador-smapi/
+
+# notas locales
+context-mc
