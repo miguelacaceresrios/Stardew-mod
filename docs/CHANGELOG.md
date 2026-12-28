@@ -1,5 +1,29 @@
 # Historial de cambios
 
+## 1.2.0 — 2026-11-22
+
+**Estética nueva al estilo Stardew (predeterminada)**
+- Caja de menú, botones, casillas, sliders, barra de scroll y tooltips con las texturas del juego.
+- Título en pergamino con la fuente de títulos del juego, letra pixelada con sombra y pestañas con iconos de objetos.
+- HUD y avisos en cajas de pergamino. El estilo oscuro anterior sigue disponible en ajustes → estilo.
+
+**Nuevo**
+- Pestaña **casino**: monedas y gemas Qi, tarjeta del club, Calico Jack y tragaperras amañados, vidas infinitas en Prairie King y Junimo Kart, abrir cualquiera de esos juegos desde donde estés y estrellas de la feria.
+- El teletransporte a lugares sin punto de llegada (como el casino) aparece delante de su salida.
+- Pestaña inicio: favoritos fijados con la ☆ de cualquier interruptor, buscador de opciones (ctrl+f),
+  perfiles de un clic (todo apagado, granja relajada, minería, pesca) y perfiles propios.
+- Ctrl+M también abre el menú, además de F1 (en portátiles F1 suele ser una tecla multimedia).
+- Registro central de interruptores (`Toggles.cs`).
+- Comando `menu` en la consola de SMAPI para abrir el menú, y el log anota por qué no se abre si algo lo impide.
+
+**Legibilidad**
+- Letra del juego a su tamaño real (nítida) y títulos de pestaña con la letra grande de los diálogos.
+- Una línea por opción: las explicaciones salen al pasar el ratón (o debajo, con ajustes → mostrar descripciones).
+- Corazones de amistad del juego, estrella pixelada para favoritos y textos sin símbolos que la letra del juego no tiene.
+- Filas y botones más altos, botones que pasan a la fila siguiente si no caben, más contraste en el texto.
+- HUD en una sola caja; visual e info unidas en la pestaña ajustes; nombres de teclas legibles (Ctrl + M).
+
+
 ## 1.1.0 — 2026-11-19
 
 **Interfaz**

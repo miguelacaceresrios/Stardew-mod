@@ -1,7 +1,7 @@
 {
   "Name": "Stardew Menu",
-  "Author": "macac",
-  "Version": "1.1.0",
+  "Author": "miguelacaceresrios",
+  "Version": "1.2.0",
   "Description": "Menú de trucos estilo rice: personaje, granja, pesca, minas, radar, spawn, logros y más.",
   "UniqueID": "local.stardew.menu",
   "EntryDll": "StardewMenu.dll",

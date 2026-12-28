@@ -1,12 +1,12 @@
 # Stardew Menu
 
-Menú de trucos para Stardew Valley 1.6 (SMAPI), con el mismo estilo que el menú de How to Fish:
-ventana oscura translúcida, pestañas agrupadas, interruptores, temas y HUD de módulos activos.
+Menú de trucos para Stardew Valley 1.6 (SMAPI). Por defecto usa la estética del propio juego
+(cajas de pergamino, botones, casillas y letra de Stardew); también tiene un estilo oscuro alternativo.
 Los trucos solo funcionan en partidas de un jugador (o si eres el anfitrión sin nadie conectado).
 
 ## Instalar
 
-1. Instala SMAPI: descomprime `instalador-smapi/SMAPI-4.5.2-installer.zip` y ejecuta `install on Windows.bat`
+1. Instala SMAPI: descárgalo de [smapi.io](https://smapi.io), descomprímelo y ejecuta `install on Windows.bat`
    (o en PowerShell: `SMAPI.Installer.exe --install --game-path "<carpeta del juego>" --no-prompt` desde `internal\windows`).
 2. Compila e instala el mod (necesitas el SDK de .NET 6 o superior y SMAPI ya instalado,
    porque el proyecto usa las DLL del juego y de SMAPI directamente desde la carpeta del juego):
@@ -25,13 +25,16 @@ Los trucos solo funcionan en partidas de un jugador (o si eres el anfitrión sin
 
 ## Uso
 
-- **F1** abre y cierra el menú. **Tab / Shift+Tab** cambian de pestaña.
+- **F1** o **Ctrl + M** abren y cierran el menú (dentro de una partida). **Tab / Shift+Tab** cambian de pestaña,
+  **Ctrl + F** busca cualquier opción. Si las teclas no responden, escribe `menu` en la consola de SMAPI.
+- No cierres la ventana negra de SMAPI: cierra el juego con ella.
 - Arrastra la cabecera para mover la ventana y la esquina inferior derecha para cambiar su tamaño.
-- Las teclas rápidas se cambian en la pestaña **info** (clic en la tecla y pulsa la nueva).
+- Las teclas rápidas se cambian en la pestaña **ajustes** (clic en la tecla y pulsa la nueva).
 - Los ajustes se guardan en `Mods\StardewMenu\config.json`.
 
 | Grupo | Pestaña | Qué tiene |
 | --- | --- | --- |
+| inicio | inicio | favoritos fijados con la estrella, buscador y perfiles de un clic |
 | personaje | jugador | modo dios, energía infinita, velocidad, imán, atravesar paredes, dinero, habilidades |
 | | herramientas | kit cheto, despejar terreno (piedras, árboles, tocones, hierbas), modo área, regadera infinita |
 | | amigos | corazones, cumpleaños, regalos favoritos, dónde está cada vecino y teletransporte |
@@ -39,10 +42,11 @@ Los trucos solo funcionan en partidas de un jugador (o si eres el anfitrión sin
 | | pesca | auto-pesca, picada y captura instantáneas, pesca perfecta, cofre asegurado |
 | | minas | escalera al entrar, bajar pisos, ir a cualquier piso, matar de un golpe, kill aura |
 | mundo | mundo | velocidad o congelación del reloj, clima, suerte, desbloqueos, teletransporte |
+| | casino | monedas y gemas Qi, tarjeta del club, ganar siempre en Calico Jack y tragaperras, vidas infinitas en las recreativas, jugar desde cualquier sitio, estrellas de la feria |
 | | radar | marca artefactos, recolectables, minerales, escaleras, monstruos, vecinos… |
 | | spawn | cualquier objeto del juego, con favoritos y recientes |
 | progreso | logros | progreso real de cada logro, qué falta y botones para cumplirlo |
-| ajustes | visual / info | tema, fuente, HUD, ventana, teclas y datos de la partida |
+| ajustes | ajustes | estilo, HUD, ventana, teclas rápidas y datos de la partida |
 
 ## Ojo
 

@@ -7,7 +7,8 @@ namespace StardewMenu
     internal sealed class ModConfig
     {
         // ---- Teclas ----
-        public KeybindList ToggleMenu { get; set; } = KeybindList.Parse("F1");
+        public int ConfigVersion { get; set; }        // para migrar ajustes viejos
+        public KeybindList ToggleMenu { get; set; } = KeybindList.Parse("F1, LeftControl + M");
         public KeybindList ToggleGodMode { get; set; } = new KeybindList();
         public KeybindList ToggleFreezeTime { get; set; } = new KeybindList();
         public KeybindList ToggleNoclip { get; set; } = new KeybindList();
@@ -71,12 +72,17 @@ namespace StardewMenu
         public float TimeSpeed { get; set; } = 1f;    // 1 = normal
         public bool MaxLuck { get; set; }
 
+        // ---- Casino y recreativas ----
+        public bool CasinoWin { get; set; }      // calico jack y tragaperras siempre ganan
+        public bool ArcadeLives { get; set; }    // vidas infinitas en prairie king y junimo kart
+
         // ---- Logros ----
         public bool BlockAchievements { get; set; }   // no dar logros mientras haya trucos activos
         public int AchFilter { get; set; }            // 0 pendientes, 1 conseguidos, 2 todos
         public int AchGroup { get; set; }             // 0 = todas las categorías
 
         // ---- Interfaz ----
+        public int Style { get; set; }                // 0 = stardew (texturas del juego), 1 = rice
         public int Theme { get; set; }
         public string FontName { get; set; } = "";   // "" = automático, "juego" = fuente del juego
         public float FontSize { get; set; } = 15f;
@@ -84,8 +90,13 @@ namespace StardewMenu
         public float Opacity { get; set; } = 0.9f;
         public bool ShowHud { get; set; } = true;
         public bool HudCompact { get; set; }
-        public int WinW { get; set; } = 820;
-        public int WinH { get; set; } = 620;
+        public bool ShowHints { get; set; }           // descripciones bajo cada opción (si no, al pasar el ratón)
+        public int WinW { get; set; } = 1040;
+        public int WinH { get; set; } = 760;
+
+        // ---- Inicio ----
+        public System.Collections.Generic.List<string> Pinned { get; set; } = new System.Collections.Generic.List<string>();
+        public System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>> Profiles { get; set; } = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
 
         // ---- Spawner ----
         public System.Collections.Generic.List<string> Favorites { get; set; } = new System.Collections.Generic.List<string>();
@@ -97,6 +108,6 @@ namespace StardewMenu
         public bool AnyCheatActive =>
             GodMode || InfiniteStamina || Noclip || Speed > 0.05f || MagnetRadius > 0.5f ||
             InfiniteWater || InstantBite || InstantCatch || AlwaysPerfect || AlwaysTreasure ||
-            AutoWater || FreezeTime || MaxLuck || AutoFish || ToolArea > 0.5f || InstantMachines || AutoHarvest || Math.Abs(TimeSpeed - 1f) > 0.01f || AutoLadder || OneHitKill || KillAura;
+            AutoWater || FreezeTime || MaxLuck || AutoFish || ToolArea > 0.5f || InstantMachines || AutoHarvest || Math.Abs(TimeSpeed - 1f) > 0.01f || AutoLadder || OneHitKill || KillAura || CasinoWin || ArcadeLives;
     }
 }

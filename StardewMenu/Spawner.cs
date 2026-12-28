@@ -156,7 +156,13 @@ namespace StardewMenu
             if (Game1.getLocationFromName(loc) == null) return $"{label}: aún no disponible";
             int x = 0, y = 0;
             Utility.getDefaultWarpLocation(loc, ref x, ref y);
-            if (x == 0 && y == 0) return $"{label}: sin punto de llegada";
+            if (x == 0 && y == 0)
+            {
+                // sin punto de llegada definido: aparece justo delante de la primera salida del lugar
+                var w = Game1.getLocationFromName(loc).warps.FirstOrDefault();
+                if (w == null) return $"{label}: sin punto de llegada";
+                x = w.X; y = Math.Max(1, w.Y - 1);
+            }
             Game1.warpFarmer(loc, x, y, false);
             return $"→ {label}";
         }

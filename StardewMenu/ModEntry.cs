@@ -47,14 +47,23 @@ namespace StardewMenu
             Instance = this;
             Log = Monitor;
             Cfg = helper.ReadConfig<ModConfig>();
+            if (Cfg.ConfigVersion < 2)
+            {
+                // v1.2: además de F1, Ctrl+M abre el menú (en portátiles F1 suele ser una tecla multimedia)
+                if (Cfg.ToggleMenu.ToString() == "F1") Cfg.ToggleMenu = KeybindList.Parse("F1, LeftControl + M");
+                Cfg.ConfigVersion = 2;
+                helper.WriteConfig(Cfg);
+            }
 
             helper.Events.Input.ButtonsChanged += OnButtonsChanged;
             helper.Events.GameLoop.UpdateTicking += (_, _) => AutoFish.PreTick();
-            helper.Events.GameLoop.UpdateTicked += (_, _) => { RunDeferred(); Cheats.Tick(); AutoFish.Tick(); Mines.Tick(); Radar.Tick(); Tools.Tick(); };
+            helper.Events.GameLoop.UpdateTicked += (_, _) => { RunDeferred(); Cheats.Tick(); AutoFish.Tick(); Mines.Tick(); Radar.Tick(); Tools.Tick(); Casino.Tick(); };
             helper.Events.Player.Warped += Mines.OnWarped;
             helper.Events.GameLoop.DayStarted += OnDayStarted;
             helper.Events.GameLoop.ReturnedToTitle += (_, _) => { Cheats.Reset(); AutoFish.Stop(); Clearer.Stop(); StatusText = ""; };
             helper.Events.Display.RenderedHud += (_, e) => { Radar.Draw(e.SpriteBatch); Hud.Draw(e.SpriteBatch); };
+
+            helper.ConsoleCommands.Add("menu", "Abre el menú de Stardew Menu (necesita una partida cargada).", (_, _) => Defer(() => OpenMenu("consola")));
 
             Patches.Apply(ModManifest.UniqueID);
             Monitor.Log($"Stardew Menu {Version} cargado. Pulsa {Cfg.ToggleMenu} para abrir el menú.", LogLevel.Info);
@@ -101,11 +110,7 @@ namespace StardewMenu
             if (Cfg.ToggleMenu.JustPressed())
             {
                 if (open != null) open.exitThisMenu();
-                else if (Context.IsPlayerFree)
-                {
-                    Game1.activeClickableMenu = new MenuWindow();
-                    Game1.playSound("bigSelect");
-                }
+                else OpenMenu(Cfg.ToggleMenu.ToString());
                 Helper.Input.SuppressActiveKeybinds(Cfg.ToggleMenu);
                 return;
             }
@@ -116,6 +121,31 @@ namespace StardewMenu
                 if (hk.Run == null || !hk.Get().JustPressed()) continue;
                 hk.Run();
                 Helper.Input.SuppressActiveKeybinds(hk.Get());
+            }
+        }
+
+        /// Abre el menú y deja constancia en el log (y del motivo si no se puede).
+        internal static void OpenMenu(string source)
+        {
+            if (!Context.IsWorldReady) { Log.Log($"menú ({source}): no hay partida cargada", LogLevel.Info); return; }
+            if (Game1.activeClickableMenu is MenuWindow) return;
+            if (!Context.IsPlayerFree)
+            {
+                string why = Game1.activeClickableMenu != null ? $"hay otro menú abierto ({Game1.activeClickableMenu.GetType().Name})"
+                    : Game1.eventUp ? "hay un evento en curso" : Game1.dialogueUp ? "hay un diálogo abierto" : "el jugador no está libre";
+                Log.Log($"menú ({source}): no se abre porque {why}", LogLevel.Info);
+                SetStatus("cierra lo que tengas abierto y vuelve a intentarlo");
+                return;
+            }
+            try
+            {
+                Game1.activeClickableMenu = new MenuWindow();
+                Game1.playSound("bigSelect");
+                Log.Log($"menú abierto ({source})", LogLevel.Trace);
+            }
+            catch (Exception e)
+            {
+                Log.Log($"No se pudo abrir el menú: {e}", LogLevel.Error);
             }
         }
 

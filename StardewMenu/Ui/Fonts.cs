@@ -137,6 +137,14 @@ namespace StardewMenu.Ui
         private readonly float _scale;
         private readonly HashSet<char> _chars;
 
+        /// La fuente a una escala fija (usa 1 para que los píxeles queden nítidos).
+        public GameFont(SpriteFont font, float scale)
+        {
+            _f = font;
+            _scale = scale;
+            _chars = new HashSet<char>(_f.Characters);
+        }
+
         public GameFont(int px)
         {
             _f = Game1.smallFont;
@@ -154,15 +162,27 @@ namespace StardewMenu.Ui
             {
                 if (_chars.Contains(s[i])) { sb?.Append(s[i]); continue; }
                 sb ??= new StringBuilder(s, 0, i, s.Length);
-                char r = s[i] switch { '●' or '•' or '·' => '-', '✓' => '+', '✗' or '×' => 'x', '→' => '>', '←' => '<', '—' or '–' => '-', '…' => '.', _ => '?' };
-                sb.Append(_chars.Contains(r) ? r : ' ');
+                string r = s[i] switch
+                {
+                    '●' or '•' => _chars.Contains('·') ? "·" : "-",
+                    '·' => "-", '×' => "x", '✓' => "", '✗' => "x", '→' => "->", '←' => "<-", '↑' => "^", '↓' => "v",
+                    '—' or '–' => "-", '…' => "...", '★' or '☆' or '✦' => "*", '♥' or '♡' => "", '∞' => "inf",
+                    _ => "?",
+                };
+                foreach (char rc in r) sb.Append(_chars.Contains(rc) ? rc : ' ');
             }
             return sb?.ToString() ?? s;
         }
 
         public override float Measure(string s) => _f.MeasureString(San(s)).X * _scale;
 
-        public override void Draw(SpriteBatch b, string s, Vector2 pos, Color c) =>
-            b.DrawString(_f, San(s), new Vector2((float)Math.Round(pos.X), (float)Math.Round(pos.Y - LineHeight * 0.12f)), c, 0f, Vector2.Zero, _scale, SpriteEffects.None, 1f);
+        public override void Draw(SpriteBatch b, string s, Vector2 pos, Color c)
+        {
+            var p = new Vector2((float)Math.Round(pos.X), (float)Math.Round(pos.Y - LineHeight * 0.12f));
+            if (Theme.Stardew && c.A > 40)
+                Utility.drawTextWithShadow(b, San(s), _f, p, c, _scale, 1f, -1, -1, c.A / 255f * 0.9f);
+            else
+                b.DrawString(_f, San(s), p, c, 0f, Vector2.Zero, _scale, SpriteEffects.None, 1f);
+        }
     }
 }

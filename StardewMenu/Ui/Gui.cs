@@ -64,7 +64,10 @@ namespace StardewMenu.Ui
             return res;
         }
 
-        public int ButtonH => F.LineHeight + 12;
+        public int ButtonH => F.LineHeight + (Theme.Stardew ? 22 : 12);
+
+        /// ¿Se muestran las descripciones debajo de cada opción? En el estilo stardew, solo si se activa.
+        public static bool Hints => !Theme.Stardew || ModEntry.Cfg.ShowHints;
 
         // ---------------- texto ----------------
         public void Text(string s, float x, float y, Color c, UiFont f = null) => (f ?? F).Draw(B, s, new Vector2(x, y), Dim(c));
@@ -125,6 +128,11 @@ namespace StardewMenu.Ui
         public void DrawTooltip(Rectangle bounds)
         {
             if (string.IsNullOrEmpty(Tooltip)) return;
+            if (Theme.Stardew)
+            {
+                StardewValley.Menus.IClickableMenu.drawHoverText(B, Game1.parseText(Tooltip, Game1.smallFont, 420), Game1.smallFont);
+                return;
+            }
             var f = S;
             float maxW = Math.Min(460, bounds.Width - 40);
             var lines = Wrap(Tooltip, f, maxW);
@@ -156,17 +164,25 @@ namespace StardewMenu.Ui
         }
 
         // ---------------- títulos y separadores ----------------
-        public void Title(string icon, string title, string subtitle)
+        public void Title(string icon, string title, string subtitle, string item = null)
         {
-            var r = Next(Theme.Bold.LineHeight + 4);
+            var tf = Theme.TitleFont ?? Theme.Bold;
+            var r = Next(Math.Max(tf.LineHeight + 6, Theme.Stardew && item != null ? 40 : 0));
             float x = r.X + 4;
-            if (!string.IsNullOrEmpty(icon) && Theme.HasGlyph(icon))
+            if (Theme.Stardew && item != null)
+            {
+                Theme.ItemIcon(B, item, new Rectangle(r.X + 2, r.Y + (r.Height - 32) / 2, 32, 32));
+                x += 44;
+                Text(title, x, r.Y + (r.Height - tf.LineHeight) / 2f, P.Text, tf);
+                title = null;
+            }
+            else if (!string.IsNullOrEmpty(icon) && Theme.HasGlyph(icon))
             {
                 Text(icon, x, r.Y + 2, P.Accent, Theme.Bold);
                 x += Theme.Bold.Measure(icon) + 8;
             }
-            Text(title, x, r.Y + 2, P.Text, Theme.Bold);
-            if (!string.IsNullOrEmpty(subtitle))
+            if (title != null) Text(title, x, r.Y + 2, P.Text, Theme.Bold);
+            if (!string.IsNullOrEmpty(subtitle) && Hints)
             {
                 var s = Next(S.LineHeight);
                 TextFit(subtitle, s.X + 4, s.Y, s.Width - 8, Theme.Sub, S);
@@ -178,18 +194,24 @@ namespace StardewMenu.Ui
 
         public void Section(string t)
         {
-            Y += 10;
+            Y += Theme.Stardew ? 16 : 10;
             var r = Next(S.LineHeight + 4);
-            string up = t.ToUpperInvariant();
+            string up = Theme.Stardew ? t : t.ToUpperInvariant();
             TextIn(new Rectangle(r.X, r.Y, r.Width, r.Height), up, P.Accent, S, -1, 4);
             float tw = S.Measure(up) + 14;
-            if (tw < r.Width - 8) Theme.Rect(B, new Rectangle(r.X + (int)tw, r.Center.Y, r.Width - (int)tw - 4, 1), P.Overlay * 0.45f);
+            if (tw < r.Width - 8) Theme.Rect(B, new Rectangle(r.X + (int)tw, r.Center.Y, r.Width - (int)tw - 4, Theme.Stardew ? 2 : 1), P.Overlay * (Theme.Stardew ? 0.6f : 0.45f));
         }
 
         public void Note(string t, Color? c = null)
         {
             var r = Next(S.LineHeight + 2);
             TextFit(t, r.X + 8, r.Y + 1, r.Width - 16, c ?? Theme.Sub, S);
+        }
+
+        /// Texto explicativo: solo se muestra si están activadas las descripciones.
+        public void Hint(string t)
+        {
+            if (Hints) Note(t);
         }
 
         public void Divider()
@@ -199,18 +221,43 @@ namespace StardewMenu.Ui
         }
 
         // ---------------- controles ----------------
-        public bool Switch(string label, bool v, string hint = null)
+        public bool Switch(string label, bool v, string hint = null) => SwitchPin(label, v, hint, null, out _);
+
+        /// Interruptor con estrella para fijarlo en "inicio". <paramref name="pinned"/> null = sin estrella.
+        public bool SwitchPin(string label, bool v, string hint, bool? pinned, out bool pinClicked)
         {
-            int h = hint == null ? F.LineHeight + 12 : F.LineHeight + S.LineHeight + 14;
+            pinClicked = false;
+            string tip = null;
+            if (!Hints && hint != null) { tip = hint; hint = null; }
+            int baseH = F.LineHeight + (Theme.Stardew ? 18 : 12);
+            int h = hint == null ? baseH : F.LineHeight + S.LineHeight + 14;
             var r = Next(h);
             bool hover = Hover(r);
+            if (hover && tip != null) Tooltip = tip;
             if (hover) Theme.Round(B, r, 6, P.Surface * 0.55f);
-            float tw = r.Width - 64;
-            TextFit(label, r.X + 10, r.Y + 6, tw, v ? P.Text : Color.Lerp(P.Text, P.Sub, 0.25f));
+            float tw = r.Width - (pinned.HasValue ? 92 : 64);
+            if (pinned.HasValue)
+            {
+                var star = new Rectangle(r.Right - (Theme.Stardew ? 74 : 72), r.Y + (h - 22) / 2, 22, 22);
+                bool sh = Hover(star);
+                if (pinned.Value || hover)
+                    Theme.Star(B, new Rectangle(star.X + 2, star.Y + 2, 18, 18), pinned.Value ? P.Yellow : sh ? P.Accent : P.Overlay * 0.8f);
+                if (sh) Tooltip = pinned.Value ? "quitar de inicio" : "fijar en inicio";
+                if (Click(star)) { pinClicked = true; Game1.playSound("smallSelect"); }
+            }
+            TextFit(label, r.X + 10, r.Y + (hint == null ? (h - F.LineHeight) / 2f : 6), tw, v || Theme.Stardew ? P.Text : Color.Lerp(P.Text, P.Sub, 0.25f));
             if (hint != null) TextFit(hint, r.X + 10, r.Y + 8 + F.LineHeight, tw, Theme.Sub, S);
-            var track = new Rectangle(r.Right - 46, r.Y + (h - 18) / 2, 34, 18);
-            Theme.Round(B, track, 9, Dim(v ? P.Accent : P.Overlay));
-            Theme.Round(B, new Rectangle(v ? track.Right - 16 : track.X + 2, track.Y + 2, 14, 14), 7, Dim(v ? P.Base : P.Text));
+            if (Theme.Stardew)
+            {
+                int cs = 36;
+                Theme.Sprite(B, v ? Theme.SrcCheckOn : Theme.SrcCheckOff, new Rectangle(r.Right - cs - 12, r.Y + (h - cs) / 2, cs, cs), Enabled ? Color.White : Color.White * 0.45f);
+            }
+            else
+            {
+                var track = new Rectangle(r.Right - 46, r.Y + (h - 18) / 2, 34, 18);
+                Theme.Round(B, track, 9, Dim(v ? P.Accent : P.Overlay));
+                Theme.Round(B, new Rectangle(v ? track.Right - 16 : track.X + 2, track.Y + 2, 14, 14), 7, Dim(v ? P.Base : P.Text));
+            }
             if (Click(r)) { v = !v; Game1.playSound(v ? "drumkit6" : "drumkit5"); }
             return v;
         }
@@ -222,8 +269,8 @@ namespace StardewMenu.Ui
             float vw = Theme.Bold.Measure(val);
             TextFit(label, top.X + 10, top.Y, top.Width - vw - 30, Theme.Sub, S);
             Text(val, top.Right - 12 - vw, top.Y - 1, P.Accent, Theme.Bold);
-            var r = Next(16);
-            var track = new Rectangle(r.X + 12, r.Y + 7, r.Width - 24, 3);
+            var r = Next(Theme.Stardew ? 26 : 16);
+            var track = Theme.Stardew ? new Rectangle(r.X + 24, r.Y + 11, r.Width - 48, 4) : new Rectangle(r.X + 12, r.Y + 7, r.Width - 24, 3);
             string id = "slider:" + label;
             if (Enabled && Pressed && Clip.Contains(M) && new Rectangle(r.X, r.Y - 4, r.Width, r.Height + 8).Contains(M) && Active == null)
             {
@@ -236,6 +283,14 @@ namespace StardewMenu.Ui
                 v = min + (max - min) * t;
             }
             float tt = MathHelper.Clamp((v - min) / (max - min), 0f, 1f);
+            if (Theme.Stardew)
+            {
+                Color tint = Enabled ? Color.White : Color.White * 0.45f;
+                Theme.Box(B, new Rectangle(track.X - 12, r.Y + 1, track.Width + 24, 24), Theme.SrcSliderBar, 4f, tint);
+                int hx = track.X + (int)(track.Width * tt) - 20;
+                Theme.Sprite(B, Theme.SrcSliderHandle, new Rectangle(hx, r.Y + 1, 40, 24), tint);
+                return v;
+            }
             Theme.Round(B, track, 1, Dim(P.Overlay));
             Theme.Round(B, new Rectangle(track.X, track.Y, Math.Max(2, (int)(track.Width * tt)), track.Height), 1, Dim(P.Accent));
             int kx = track.X + (int)(track.Width * tt);
@@ -250,10 +305,19 @@ namespace StardewMenu.Ui
         {
             bool hover = Hover(r);
             bool held = hover && Down;
-            Color bg = on ? P.Surface : held ? P.Accent : hover ? P.Overlay : P.Surface * 0.9f;
-            Theme.Round(B, r, 6, Dim(bg));
-            if (on) Theme.Ring(B, r, 6, Dim(P.Accent * 0.8f));
-            TextIn(r, text, held ? P.Base : on ? P.Accent : color ?? P.Text, F, 0, 8);
+            if (Theme.Stardew)
+            {
+                Color tint = on ? new Color(255, 190, 110) : held ? new Color(215, 190, 160) : hover ? new Color(255, 244, 222) : Color.White;
+                Theme.Box(B, r, Theme.SrcButton, 4f, Enabled ? tint : tint * 0.5f);
+                TextIn(new Rectangle(r.X, r.Y + (held ? 2 : 0), r.Width, r.Height), text, on ? P.Accent : color ?? P.Text, F, 0, 14);
+            }
+            else
+            {
+                Color bg = on ? P.Surface : held ? P.Accent : hover ? P.Overlay : P.Surface * 0.9f;
+                Theme.Round(B, r, 6, Dim(bg));
+                if (on) Theme.Ring(B, r, 6, Dim(P.Accent * 0.8f));
+                TextIn(r, text, held ? P.Base : on ? P.Accent : color ?? P.Text, F, 0, 8);
+            }
             if (hover && tooltip != null) Tooltip = tooltip;
             if (Click(r)) { Game1.playSound("smallSelect"); return true; }
             return false;
@@ -264,10 +328,19 @@ namespace StardewMenu.Ui
         {
             bool armed = _armedId == id;
             bool hover = Hover(r);
-            Color bg = armed ? P.Red * 0.85f : hover ? P.Overlay : P.Surface * 0.9f;
-            Theme.Round(B, r, 6, Dim(bg));
-            if (armed) Theme.Ring(B, r, 6, P.Red);
-            TextIn(r, armed ? confirmText : text, armed ? P.Base : P.Text, F, 0, 8);
+            if (Theme.Stardew)
+            {
+                Color tint = armed ? new Color(255, 120, 100) : hover ? new Color(255, 244, 222) : Color.White;
+                Theme.Box(B, r, Theme.SrcButton, 4f, Enabled ? tint : tint * 0.5f);
+                TextIn(r, armed ? confirmText : text, armed ? P.Red : P.Text, F, 0, 14);
+            }
+            else
+            {
+                Color bg = armed ? P.Red * 0.85f : hover ? P.Overlay : P.Surface * 0.9f;
+                Theme.Round(B, r, 6, Dim(bg));
+                if (armed) Theme.Ring(B, r, 6, P.Red);
+                TextIn(r, armed ? confirmText : text, armed ? P.Base : P.Text, F, 0, 8);
+            }
             if (hover && tooltip != null && !armed) Tooltip = tooltip;
             if (!Click(r)) return false;
             if (armed)
@@ -285,21 +358,30 @@ namespace StardewMenu.Ui
         /// Fila de botones del mismo ancho. Devuelve el índice pulsado o -1.
         public int Buttons(params string[] labels)
         {
-            var r = Next(ButtonH);
-            var parts = Split(r, labels.Length);
+            int pad = Theme.Stardew ? 40 : 28;
+            float widest = 0;
+            foreach (var l in labels) widest = Math.Max(widest, F.Measure(l) + pad);
+            int perRow = Math.Clamp((int)((W + 6) / (widest + 6)), 1, labels.Length);
+            int rows = (labels.Length + perRow - 1) / perRow;
+            perRow = (labels.Length + rows - 1) / rows;   // reparte parejo entre filas
             int hit = -1;
-            for (int i = 0; i < labels.Length; i++)
-                if (Button(parts[i], labels[i])) hit = i;
+            for (int row = 0; row < rows; row++)
+            {
+                int start = row * perRow, n = Math.Min(perRow, labels.Length - start);
+                var parts = Split(Next(ButtonH), perRow);
+                for (int i = 0; i < n; i++)
+                    if (Button(parts[i], labels[start + i])) hit = start + i;
+            }
             return hit;
         }
 
         /// Opciones tipo "pestaña" que se reparten en varias líneas si no caben.
         public int Chips(string[] opts, int sel)
         {
-            int h = F.LineHeight + 10, x = X, y = Y, gap = 6;
+            int h = F.LineHeight + (Theme.Stardew ? 16 : 10), x = X, y = Y, gap = 6;
             for (int i = 0; i < opts.Length; i++)
             {
-                int w = (int)F.Measure(opts[i]) + 24;
+                int w = (int)F.Measure(opts[i]) + (Theme.Stardew ? 32 : 24);
                 if (x + w > X + W && x > X) { x = X; y += h + gap; }
                 if (Button(new Rectangle(x, y, w, h), opts[i], i == sel)) sel = i;
                 x += w + gap;
@@ -310,10 +392,11 @@ namespace StardewMenu.Ui
 
         public void Kv(string k, string v, Color? vc = null)
         {
-            var r = Next(F.LineHeight + 4);
-            int kw = Math.Min(190, r.Width / 2);
-            TextFit(k, r.X + 10, r.Y + 3, kw - 14, Theme.Sub, S);
-            TextFit(v, r.X + kw, r.Y + 2, r.Width - kw - 8, vc ?? P.Text);
+            var r = Next(F.LineHeight + (Theme.Stardew ? 10 : 4));
+            int kw = Math.Min(Theme.Stardew ? 230 : 190, r.Width / 2);
+            float ty = r.Y + (r.Height - F.LineHeight) / 2f;
+            TextFit(k, r.X + 10, ty, kw - 14, Theme.Sub, S);
+            TextFit(v, r.X + kw, ty, r.Width - kw - 8, vc ?? P.Text);
         }
 
         public void ProgressBar(Rectangle r, float t, Color c, int thickness = 4)
@@ -326,9 +409,14 @@ namespace StardewMenu.Ui
         public void TextField(Rectangle r, TextInput input, string placeholder)
         {
             bool focus = input.Selected;
-            Theme.Round(B, r, 6, Dim(P.Surface * 0.95f));
-            if (focus) Theme.Ring(B, r, 6, P.Accent);
-            else if (Hover(r)) Theme.Ring(B, r, 6, P.Overlay);
+            if (Theme.Stardew)
+                Theme.Box(B, r, Theme.SrcDialog, 2f, focus ? new Color(255, 236, 200) : Hover(r) ? new Color(255, 246, 230) : Color.White);
+            else
+            {
+                Theme.Round(B, r, 6, Dim(P.Surface * 0.95f));
+                if (focus) Theme.Ring(B, r, 6, P.Accent);
+                else if (Hover(r)) Theme.Ring(B, r, 6, P.Overlay);
+            }
             string s = input.Text;
             bool hasClear = !string.IsNullOrEmpty(s);
             var textR = new Rectangle(r.X, r.Y, r.Width - (hasClear ? 30 : 0), r.Height);

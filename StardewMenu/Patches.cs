@@ -29,6 +29,10 @@ namespace StardewMenu
             var ach = AccessTools.Method(typeof(Game1), nameof(Game1.getAchievement));
             if (ach != null) harmony.Patch(ach, prefix: new HarmonyMethod(typeof(Patches), nameof(AchievementPrefix)));
 
+            var slots = AccessTools.Method(typeof(StardewValley.Minigames.Slots), nameof(StardewValley.Minigames.Slots.setSlotResults));
+            if (slots != null) harmony.Patch(slots, prefix: new HarmonyMethod(typeof(Casino), nameof(Casino.SlotsPrefix)));
+            else ModEntry.Log.Log("No se encontró Slots.setSlotResults: las tragaperras no se amañarán", StardewModdingAPI.LogLevel.Warn);
+
             var area = AccessTools.Method(typeof(Tool), "tilesAffected");
             if (area != null) harmony.Patch(area, postfix: new HarmonyMethod(typeof(Patches), nameof(AreaPostfix)));
             else ModEntry.Log.Log("No se encontró Tool.tilesAffected: el modo área no funcionará", StardewModdingAPI.LogLevel.Warn);

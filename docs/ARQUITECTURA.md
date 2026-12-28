@@ -38,11 +38,13 @@ Los trucos solo actúan si **`Game.Allowed`** es verdadero: partida de un jugado
 | `Friends.cs` | Datos de vecinos (corazones, cumpleaños, regalos) y teletransporte junto a ellos. |
 | `Achievements.cs` | Seguimiento de logros: progreso, lo que falta y acciones de ayuda. |
 | `Spawner.cs` | Catálogo de objetos (`ItemRegistry`), filtros, favoritos y recientes; también `Teleport`. |
-| `Patches.cs` | Harmony: `isCollidingPosition` (noclip), `Tool.tilesAffected` (modo área), `Game1.getAchievement` (bloqueo). |
+| `Casino.cs` | Casino y recreativas: Calico Jack y tragaperras amañados, vidas infinitas, monedas Qi y abrir minijuegos. |
+| `Patches.cs` | Harmony: `isCollidingPosition` (noclip), `Tool.tilesAffected` (modo área), `Game1.getAchievement` (bloqueo), `Slots.setSlotResults` (tragaperras). |
 | `Hud.cs` | Módulos activos, estado de auto-pesca y despejar, y aviso de la última acción. |
 | `Ui/MenuWindow.cs` | La ventana: cabecera, barra lateral agrupada, contenido con scroll, pie y todas las pestañas. |
 | `Ui/Gui.cs` | Controles en modo inmediato: interruptor, slider, botones, chips, confirmación, campo de texto, tooltip. |
-| `Ui/Theme.cs` | Paletas, texturas redondeadas generadas en memoria (blancas, se tiñen al dibujar) y selección de fuente. |
+| `Toggles.cs` | Registro de interruptores: favoritos de inicio, buscador y perfiles. |
+| `Ui/Theme.cs` | Estilo stardew (texturas del juego de `LooseSprites/Cursors`, letra del juego a tamaño real) y estilo rice (paletas, texturas redondeadas generadas en memoria). |
 | `Ui/Fonts.cs` | `SkiaFont` (fuente del sistema rasterizada con el SkiaSharp que trae el juego) y `GameFont` (la del juego). |
 
 ## La interfaz (modo inmediato)
@@ -82,11 +84,13 @@ Los cambios simples de estado (sumar dinero, regar) se pueden hacer directamente
 
 1. **Opción**: `public bool MiTruco { get; set; }` en `ModConfig` (y añádelo a `AnyCheatActive`).
 2. **Lógica**: en el `Tick()` que corresponda (`Cheats`, `Tools`, `Mines`…): `if (Cfg.MiTruco) { ... }`.
-3. **Interfaz**: en la pestaña adecuada de `MenuWindow`:
-   `Cfg.MiTruco = g.Switch("mi truco", Cfg.MiTruco, "qué hace en una línea");`
-4. **HUD**: añade `("mi truco", () => Cfg.MiTruco)` a `Hud.Modules`.
-5. **Tecla rápida** (opcional): un `KeybindList` en `ModConfig` y una entrada en `ModEntry.Hotkeys`.
-   Aparece sola en la pestaña info para configurarla.
+3. **Registro**: añade una línea en `Toggles.All` (`Toggles.cs`) con id, nombre, descripción, pestaña,
+   si es truco (para los perfiles) y cómo leer y escribir la opción.
+4. **Interfaz**: en la pestaña adecuada de `MenuWindow`, `Sw("MiTruco");`. Así sale con su estrella para
+   fijarlo en inicio y aparece en el buscador.
+5. **HUD**: añade `("mi truco", () => Cfg.MiTruco)` a `Hud.Modules`.
+6. **Tecla rápida** (opcional): un `KeybindList` en `ModConfig` y una entrada en `ModEntry.Hotkeys`.
+   Aparece sola en la pestaña ajustes para configurarla.
 
 ### Añadir una pestaña
 

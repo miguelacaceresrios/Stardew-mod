@@ -222,13 +222,16 @@ namespace StardewMenu
         {
             var m = Game1.MasterPlayer.mailReceived;
             var p = Game1.player;
-            var parts = new List<string>();
-            parts.Add((m.Contains("ccVault") || m.Contains("jojaVault") ? "✓" : "✗") + " bus");
-            parts.Add((m.Contains("willyBoatFixed") ? "✓" : "✗") + " isla");
-            parts.Add((p.hasSkullKey ? "✓" : "✗") + " calavera");
-            parts.Add((p.hasRustyKey ? "✓" : "✗") + " cloacas");
-            parts.Add((p.HasTownKey ? "✓" : "✗") + " llave del pueblo");
-            return string.Join("  ", parts);
+            var open = new List<string>();
+            var closed = new List<string>();
+            void Add(bool ok, string name) => (ok ? open : closed).Add(name);
+            Add(m.Contains("ccVault") || m.Contains("jojaVault"), "bus");
+            Add(m.Contains("willyBoatFixed"), "isla");
+            Add(p.hasSkullKey, "calavera");
+            Add(p.hasRustyKey, "cloacas");
+            Add(p.HasTownKey, "llave del pueblo");
+            if (closed.Count == 0) return "todo desbloqueado";
+            return $"falta: {string.Join(", ", closed)}" + (open.Count > 0 ? $"  ·  ya tienes: {string.Join(", ", open)}" : "");
         }
     }
 
